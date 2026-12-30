@@ -43,7 +43,15 @@ h2{font:400 clamp(30px,2.8vw,40px)/1.08 var(--big);text-wrap:balance;outline:0}
 .skycard p{position:absolute;inset:14% 9% auto;color:var(--paper);font:400 17px/1.14 Rakkas,"Rozha One",serif;font-size:clamp(11px,4.5cqh,29px);text-align:center;text-wrap:balance;overflow-wrap:anywhere}
 .watch{align-self:end;justify-self:center;margin:0 16px 26px;min-height:48px;font-size:17px;padding:3px 24px 0;z-index:2}
 .plate{border:0;background:color-mix(in srgb,var(--key),#0000 18%);color:#fff;font-weight:600;font-size:15px;min-height:40px;padding:4px 16px 0;border-radius:3px}.plate:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.fhost{position:absolute;inset:0;z-index:1}.stage .bar{z-index:3}.filming .watch,.filming .show{visibility:hidden}
+.watch svg{width:17px;height:17px;margin:-4px 9px 0 -6px}
+.fhost{position:absolute;inset:0;z-index:1}.stage .bar{z-index:3}.filming .watch,.filming .show,.watching .watch,.watching .pane.on,.intro .watch,.intro .pane.on{visibility:hidden}
+/* the video sits in a phone; on a phone it is the phone */
+.vid{position:absolute;inset:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:70px 0 30px}
+.vcard{position:relative;height:100%;aspect-ratio:9/16;max-width:88%;overflow:hidden;border:9px solid var(--key);border-radius:34px;box-shadow:22px 26px 1px #14002640;background:#2A0A3C url(how-it-works.jpg) 50%/cover no-repeat}
+.vcard video{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
+.vbar{position:absolute;left:0;top:0;width:100%;height:4px;background:#fff;transform:scaleX(0);transform-origin:0 0;opacity:.92;pointer-events:none}
+.music{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);min-height:50px;padding:3px 24px 0 20px;font-size:17px;white-space:nowrap;background:var(--paper);color:var(--key)}.music:hover{background:#fff}.music:active{background:var(--tint)}
+.music svg{width:25px;height:25px;margin:-3px 9px 0 0}.music .on{display:none}.music.on .on{display:block}.music.on{min-height:42px;font-size:15px;padding-inline:14px 18px;background:color-mix(in srgb,var(--key),#0000 18%);color:#fff}.music.on svg{width:21px;height:21px}
 .ways{display:flex;justify-content:center;gap:10px;padding:6px 16px 26px;z-index:2}
 .ways button{width:46px;height:46px;padding:5px;border:0;background:none;border-radius:50%;display:grid;place-items:center}
 .ways i{display:block;width:34px;height:34px;--n:5px;background:linear-gradient(90deg,var(--p) 50%,var(--q) 50%)}
@@ -131,6 +139,7 @@ input[type=range]{accent-color:var(--field);width:100%;height:44px;background:no
 .shot .go{background:#fff;color:var(--key)}
 
 /* side pane of a chat, tablets, phones: preview on top, form below */
+@keyframes lift{to{visibility:hidden}}
 @media (max-width:860px) and (min-height:521px){
   .make{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(200px,38%) minmax(0,1fr)}
   .make.step0{grid-template-rows:minmax(240px,47%) minmax(0,1fr);transition:grid-template-rows .5s cubic-bezier(.3,.8,.3,1)}
@@ -144,6 +153,10 @@ input[type=range]{accent-color:var(--field);width:100%;height:44px;background:no
   .step{align-content:start}
 }
 @media (max-width:860px),(max-height:520px){
+  .intro .make::before{content:"";position:fixed;inset:0;z-index:12;background:#2A0A3C url(how-it-works.jpg) 50%/contain no-repeat;animation:lift 0s 8s forwards}
+  .watching .fhost{position:fixed;z-index:12;background:#2A0A3C}.watching .bar{position:fixed;inset:0 0 auto;z-index:13}.vid{padding:0}
+  .vcard{width:min(100vw,100vh*9/16);width:min(100vw,100dvh*9/16);height:auto;max-width:none;border:0;border-radius:0;box-shadow:none}
+  .music{bottom:max(20px,calc(env(safe-area-inset-bottom) + 10px))}
   .mark{font-size:26px}
   .ways{padding:0 10px 12px;gap:4px}.watch{margin-bottom:22px;min-height:44px}
   .steps{padding:8px 16px 0}.steps svg{height:34px;width:15px}.steps button{font-size:13px;padding:2px 0}
@@ -158,8 +171,10 @@ input[type=range]{accent-color:var(--field);width:100%;height:44px;background:no
 @media (max-width:420px){.mark{font-size:22px}}@media (max-width:340px){.mark{font-size:19px}}
 @media (max-width:560px) and (max-height:600px){.step[data-step="0"] .lede{display:none}}
 @media (min-width:1600px){.step,.steps,.foot{max-width:640px}h2{font-size:46px}body{font-size:18px}}
+@media (min-width:600px) and (max-width:860px) and (min-height:521px){.vid{padding-top:72px}.vcard{width:min(100vw,(100vh - 72px)*9/16);width:min(100vw,(100dvh - 72px)*9/16)}.intro .make::before{background-size:auto calc(100% - 72px);background-position:50% 100%}}
 /* a phone on its side */
 @media (max-height:520px){
+  .music{left:auto;right:max(28px,env(safe-area-inset-right));transform:none}
   .make{grid-template-columns:minmax(0,.72fr) minmax(0,1fr)}
   .steps{padding-top:4px}.steps button{grid-template-columns:auto auto;align-items:center;justify-content:center;gap:4px}.steps svg{height:26px;width:11px}
   .foot{padding:6px 20px 8px}.go{min-height:46px}.watch{min-height:40px;margin-bottom:10px}

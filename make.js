@@ -162,13 +162,31 @@ M.savePicture = (cv, name) => new Promise(done => cv.toBlob(async blob => {
 id('shotClose').onclick = () => { id('shot').hidden = true; };
 id('saveLabel').onclick = () => M.savePicture(M.keepsake(data()), `${S.name} matchbox`);
 
-/* ---------- the film: plays once by itself, then whenever asked ---------- */
-let film = null; const SEEN = 'maachis.film', seen = () => { try { return localStorage.getItem(SEEN); } catch (e) { return null; } };
-const filmOff = () => { if (film) film.stop(); id('fhost').hidden = id('skip').hidden = true; make.classList.remove('filming'); };
-const filmOn = asked => { if (!film) film = new M.Film(id('fhost'), { top: innerWidth <= 860 ? 34 : 0, done: () => { filmOff(); if (step === 0) parade(); } }); clearInterval(timer); id('fhost').hidden = id('skip').hidden = false; { const e = [...document.querySelectorAll('[data-step="0"] h2,[data-step="0"] .lede')].filter(q => q.offsetHeight).pop(); id('sheet').scrollTop = 0; if (e) make.style.setProperty('--desk', Math.ceil(e.getBoundingClientRect().bottom - id('desk').getBoundingClientRect().top + 20) + 'px'); } make.classList.add('filming'); M.dress('rani'); if (asked) M.sound.wake(); film.play(); try { localStorage.setItem(SEEN, '1'); } catch (e) {} };
+/* ---------- the video: starts by itself on a first visit, silent until they tap; with music whenever asked ---------- */
+const how = id('how'), SEEN = 'maachis.film.2'; let film = null, showing = '', slow = 0, beat = 0;
+const music = () => { id('music').classList.toggle('on', !how.muted); id('music').lastChild.textContent = how.muted ? 'Play the music' : 'Music is on'; };
+const filmOff = () => { const was = showing; showing = ''; clearTimeout(slow); cancelAnimationFrame(beat); if (film) film.stop(); how.pause(); id('fhost').hidden = id('skip').hidden = true; make.classList.remove('filming', 'watching'); if (was === 'video' && matchMedia('(max-width:860px),(max-height:520px)').matches && !M.calm.matches) id('desk').animate([{ transform: 'translateY(28px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
 const filmEnd = () => { filmOff(); M.sound.hush(); if (step === 0) parade(); };
-for (const f of ['name', 'from']) id(f).addEventListener('focus', () => { if (film && film.on) filmEnd(); });
+/* where the video can't play, or can't start in time, the same story is drawn live */
+const drawn = async asked => {
+  showing = 'drawn'; clearTimeout(slow); how.pause(); await fonts(); if (showing !== 'drawn') return; id('vid').hidden = true; make.classList.remove('watching');
+  const e = [...document.querySelectorAll('[data-step="0"] h2,[data-step="0"] .lede')].filter(q => q.offsetHeight).pop(); id('sheet').scrollTop = 0; if (e) make.style.setProperty('--desk', Math.ceil(e.getBoundingClientRect().bottom - id('desk').getBoundingClientRect().top + 20) + 'px');
+  make.classList.add('filming'); if (!film) film = new M.Film(id('fhost'), { top: innerWidth <= 860 ? 34 : 0, done: filmEnd }); film.el.hidden = false; if (asked) M.sound.wake(); film.play();
+};
+const filmOn = asked => {
+  clearInterval(timer); M.dress('rani'); id('fhost').hidden = id('skip').hidden = false; try { localStorage.setItem(SEEN, '1'); } catch (e) {}
+  const net = navigator.connection; if (how.error || (!asked && net && (net.saveData || /2g/.test(net.effectiveType || '')))) return drawn(asked);
+  showing = 'video'; if (film) film.el.hidden = true; id('vid').hidden = false; make.classList.add('watching'); if (!how.src) how.src = 'how-it-works.mp4';
+  how.muted = !asked; music(); if (how.currentTime) how.currentTime = 0; clearTimeout(slow); slow = setTimeout(() => { if (showing === 'video' && how.currentTime < .05) drawn(asked); }, 8000);
+  const lost = () => { if (showing === 'video') drawn(asked); }; how.play().catch(() => { if (showing !== 'video') return; if (how.muted) return lost(); how.muted = true; music(); how.play().catch(lost); });
+  const tick = () => { if (showing !== 'video') return; id('vbar').style.transform = `scaleX(${how.duration ? how.currentTime / how.duration : 0})`; beat = requestAnimationFrame(tick); }; cancelAnimationFrame(beat); tick();
+};
+how.onended = () => { if (showing === 'video') filmEnd(); }; how.onerror = () => { if (showing === 'video') drawn(false); };
+id('music').onclick = how.onclick = () => { how.muted = !how.muted; if (!how.muted && how.paused) how.play().catch(() => 0); music(); };
+document.addEventListener('visibilitychange', () => { if (showing !== 'video') return; if (document.hidden) how.pause(); else how.play().catch(() => 0); });
+for (const f of ['name', 'from']) id(f).addEventListener('focus', () => { if (showing) filmEnd(); });
 id('watch').onclick = () => { filmOn(true); id('skip').focus({ preventScroll: true }); }; id('skip').onclick = () => { filmEnd(); id('watch').focus({ preventScroll: true }); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && showing) id('skip').click(); });
 /* sample boxes take turns until someone types */
 const parade = () => { clearInterval(timer); M.dress(shown().way); redraw(); if (S.name || S.from || M.calm.matches) return; timer = setInterval(() => { if (document.hidden || document.activeElement === id('name') || document.activeElement === id('from') || make.hidden) return; box.spin(() => { demo++; M.dress(shown().way); redraw(); }); }, 3800); };
 
@@ -183,17 +201,17 @@ const check = all => {
   return true;
 };
 const go = (n, quiet) => {
-  step = n; make.className = 'make step' + n + (S.name || S.from ? ' typed' : ''); clearInterval(timer);
+  const stay = n === 0 && showing; step = n; make.className = 'make step' + n + (S.name || S.from ? ' typed' : '') + (!stay ? '' : showing === 'video' ? ' watching' : ' filming'); clearInterval(timer);
   document.querySelectorAll('.step').forEach(f => { const on = +f.dataset.step === n; f.hidden = !on; f.classList.toggle('in', on); });
   drawSteps(); nag(''); id('next').textContent = NEXT[n] || ''; id('sheet').scrollTop = 0; box.sealed(false); box.open(0); M.dress(shown().way);
-  filmOff(); if (n === 0) { pane('pBox'); box.pose('label'); parade(); if (!S.name && !S.from && !seen() && !M.calm.matches) filmOn(); }
+  if (!stay) filmOff(); if (n === 0) { pane('pBox'); box.pose('label'); if (stay) redraw(); else parade(); }
   if (n === 1) { if (!S.known) S.known = M.EMBLEMS[S.emblem].known[0]; for (const k of ['known', 'toCity', 'fromCity', 'since']) id(k).value = S[k]; pane('pBox'); box.pose('label'); redraw(); tiles(); drawWays(); id('crop').hidden = !crop; }
   if (n === 2) { pane('pPoster'); const i = S.tips.findIndex(t => !t.text.trim()); tip = i < 0 ? 0 : i; match(); }
   if (n === 3) { pane('pSky'); id('wish').value = S.wish; id('wish').placeholder = WISHES[0]; ideas(id('wishIdeas'), 'wish', WISHES, t => { S.wish = t; id('wish').value = t; skyText(); nag(''); save(); }); requestAnimationFrame(sky); pairUp(); }
   if (n === 4) { pane('pBox'); box.pose('gift'); redraw(); lockWords(); seal(); }
   if (!quiet) document.querySelector(`.step[data-step="${n}"] h2`).focus({ preventScroll: true });
 };
-id('next').onclick = () => { M.sound.wake(); if (film && film.on) filmEnd(); if (!check()) return; M.sound.slide(); if (step === 2) { const i = S.tips.findIndex(t => !t.text.trim()); if (tip < 2) { tip++; id('sheet').scrollTop = 0; return match(); } if (i >= 0) { tip = i; match(); nag('This one is still empty.'); return; } } go(step + 1); };
+id('next').onclick = () => { M.sound.wake(); if (showing) filmEnd(); if (!check()) return; M.sound.slide(); if (step === 2) { const i = S.tips.findIndex(t => !t.text.trim()); if (tip < 2) { tip++; id('sheet').scrollTop = 0; return match(); } if (i >= 0) { tip = i; match(); nag('This one is still empty.'); return; } } go(step + 1); };
 id('back').onclick = () => { if (step === 2 && tip > 0) { tip--; return match(); } go(Math.max(0, step - 1)); };
 document.querySelectorAll('.step').forEach(f => { f.onsubmit = e => e.preventDefault(); });
 /* Enter moves on, the way people expect */
@@ -221,6 +239,7 @@ const fonts = () => Promise.race([Promise.all(['400 20px Shrikhand', '400 20px R
 M.deva = text => M.DEVA.test(text) ? Promise.all(['400 20px "Rozha One"', '800 20px "Anek Devanagari"'].map(f => document.fonts.load(f, text))).catch(() => 0) : Promise.resolve();
 const fit = () => { const r = id('pBox').getBoundingClientRect(); if (r.width) box.size(Math.max(.3, Math.min(r.width / 390, r.height / 500, 1.5))); };
 const start = async saved => {
+  if (root.classList.contains('intro')) filmOn(); root.classList.remove('intro');
   box = new M.Box(id('pBox')); box.follow(id('stage'), 1); M.dress('rani'); await fonts(); fit(); new ResizeObserver(fit).observe(id('pBox'));
   const h = location.hash.slice(1);
   if (M.isBox(h) || /^b-.+/.test(h)) { let d = null; try { d = h[1] === '-' ? await fetchBox(h) : M.unpack(h); } catch (e) {} root.classList.remove('gift'); if (d) { make.hidden = true; document.title = `A New Year surprise for ${d.name}`; await M.deva(d.name + d.from + d.wish + d.tips.map(t => t.text).join('')); M.openGift(d, { token: h }); return; } ready = true; make.hidden = false; go(0); nag('That link didn’t open. Ask them to send it again.'); return; }

@@ -184,7 +184,7 @@ const filmOn = asked => {
 how.onended = () => { if (showing === 'video') filmEnd(); }; how.onerror = () => { if (showing === 'video') drawn(false); };
 id('music').onclick = how.onclick = () => { how.muted = !how.muted; if (!how.muted && how.paused) how.play().catch(() => 0); music(); };
 document.addEventListener('visibilitychange', () => { if (showing !== 'video') return; if (document.hidden) how.pause(); else how.play().catch(() => 0); });
-for (const f of ['name', 'from']) id(f).addEventListener('focus', () => { if (showing) filmEnd(); });
+for (const t of ['focusin', 'click']) id('sheet').addEventListener(t, e => { if (showing && e.target.closest('input,textarea,button')) filmEnd(); }, true);
 id('watch').onclick = () => { filmOn(true); id('skip').focus({ preventScroll: true }); }; id('skip').onclick = () => { filmEnd(); id('watch').focus({ preventScroll: true }); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && showing) id('skip').click(); });
 /* sample boxes take turns until someone types */
@@ -201,7 +201,7 @@ const check = all => {
   return true;
 };
 const go = (n, quiet) => {
-  const stay = n === 0 && showing; step = n; make.className = 'make step' + n + (S.name || S.from ? ' typed' : '') + (!stay ? '' : showing === 'video' ? ' watching' : ' filming'); clearInterval(timer);
+  const stay = showing && (n === 0 || quiet); step = n; make.className = 'make step' + n + (S.name || S.from ? ' typed' : '') + (!stay ? '' : showing === 'video' ? ' watching' : ' filming'); clearInterval(timer);
   document.querySelectorAll('.step').forEach(f => { const on = +f.dataset.step === n; f.hidden = !on; f.classList.toggle('in', on); });
   drawSteps(); nag(''); id('next').textContent = NEXT[n] || ''; id('sheet').scrollTop = 0; box.sealed(false); box.open(0); M.dress(shown().way);
   if (!stay) filmOff(); if (n === 0) { pane('pBox'); box.pose('label'); if (stay) redraw(); else parade(); }

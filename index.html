@@ -20,13 +20,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Rakkas&family=Rozha+One&family=Shrikhand&display=swap">
 <link rel="stylesheet" href="box.css?v=b67cd74e">
-<link rel="stylesheet" href="style.css?v=53bc73e4">
+<link rel="stylesheet" href="style.css?v=f33d078f">
 </head>
 <body>
 <script>{ /* a gift hides the maker at once; a first visit opens on the video */
-  const root = document.documentElement; let seen = null, draft = {}; try { seen = localStorage.getItem('maachis.film.2'); draft = JSON.parse(localStorage.getItem('maachis.draft.2')) || {}; } catch (e) {}
+  const root = document.documentElement; let seen = null; try { seen = localStorage.getItem('maachis.film.2'); } catch (e) {}
   if (/^(m[A-Za-z0-9-]{40,}|b-.+)$/.test(location.hash.slice(1))) root.classList.add('gift');
-  else if (!seen && !draft.name && !draft.from && !matchMedia('(prefers-reduced-motion:reduce)').matches) root.classList.add('intro');
+  else if (!seen && !matchMedia('(prefers-reduced-motion:reduce)').matches) root.classList.add('intro');
 }</script>
 
 <main id="make" class="make">
@@ -142,6 +142,6 @@
 <script src="box.js?v=8a5e0800"></script>
 <script src="open.js?v=c7421748"></script>
 <script src="film.js?v=f6527bba"></script>
-<script src="make.js?v=f78cd50f"></script>
+<script src="make.js?v=266c5f29"></script>
 </body>
 </html>

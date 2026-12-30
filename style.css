@@ -44,7 +44,7 @@ h2{font:400 clamp(30px,2.8vw,40px)/1.08 var(--big);text-wrap:balance;outline:0}
 .watch{align-self:end;justify-self:center;margin:0 16px 26px;min-height:48px;font-size:17px;padding:3px 24px 0;z-index:2}
 .plate{border:0;background:color-mix(in srgb,var(--key),#0000 18%);color:#fff;font-weight:600;font-size:15px;min-height:40px;padding:4px 16px 0;border-radius:3px}.plate:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .watch svg{width:17px;height:17px;margin:-4px 9px 0 -6px}
-.fhost{position:absolute;inset:0;z-index:1}.stage .bar{z-index:3}.filming .watch,.filming .show,.watching .watch,.watching .pane.on,.intro .watch,.intro .pane.on{visibility:hidden}
+.fhost{position:absolute;inset:0;z-index:1}.stage .bar{z-index:3}.filming .watch,.filming .show,.watching .watch,.watching .ways,.watching .pane.on,.intro .watch,.intro .pane.on{visibility:hidden}
 /* the video sits in a phone; on a phone it is the phone */
 .vid{position:absolute;inset:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:70px 0 30px}
 .vcard{position:relative;height:100%;aspect-ratio:9/16;max-width:88%;overflow:hidden;border:9px solid var(--key);border-radius:34px;box-shadow:22px 26px 1px #14002640;background:#2A0A3C url(how-it-works.jpg) 50%/cover no-repeat}

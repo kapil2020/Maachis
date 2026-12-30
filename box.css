@@ -1,0 +1,48 @@
+/* the box: 300 by 420, 76 deep */
+.bx{--s:1;--open:0;position:relative;width:300px;height:420px;transform:scale(var(--s));perspective:1500px;flex:none}
+.bx-pose,.bx-tilt,.bx-tray,.bx-sleeve{position:absolute;inset:0;transform-style:preserve-3d}
+.bx-pose{transition:transform .95s cubic-bezier(.22,.9,.24,1.04);transform:translate3d(0,0,0) scale(1) rotateX(9deg) rotateZ(-5deg) rotateY(-19deg)}
+.bx[data-pose=label] .bx-pose{transform:translate3d(0,0,0) scale(1) rotateX(9deg) rotateZ(-5deg) rotateY(-19deg)}
+.bx[data-pose=gift] .bx-pose{transform:translate3d(0,0,0) scale(1) rotateX(14deg) rotateZ(4deg) rotateY(-16deg)}
+.bx[data-pose=tray] .bx-pose{transform:translate3d(0,86px,0) scale(.86) rotateX(24deg) rotateZ(-6deg) rotateY(-13deg)}
+.bx[data-pose=flat] .bx-pose{transform:translate3d(0,0,0) scale(1) rotateX(0) rotateZ(0) rotateY(0)}
+.bx[data-pose=back] .bx-pose{transform:translate3d(0,0,0) scale(1) rotateX(8deg) rotateZ(3deg) rotateY(163deg)}
+.bx-tray{transform:translate3d(0,calc(var(--open)*-246px),0);transition:transform .75s cubic-bezier(.3,.8,.3,1)}
+.f{position:absolute;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bx canvas{display:block;width:100%;height:100%}
+.front{inset:0;transform:translateZ(38px);border-radius:2px}
+.front::after,.right::after{content:"";position:absolute;inset:0;background:linear-gradient(104deg,#ffffff2e 0,#fff0 34%,#0000 62%,#1a00301f 100%)}
+.right::after{background:#14002642}
+.back{inset:0;transform:rotateY(180deg) translateZ(38px);background:var(--pp)}
+.in{inset:0;transform:translateZ(-37px);background:var(--pp);backface-visibility:visible}
+.right,.left{width:76px;height:420px;left:112px;top:0}
+.right{transform:rotateY(90deg) translateZ(150px)}
+.left{transform:rotateY(-90deg) translateZ(150px)}
+.t-floor{position:absolute;left:4px;top:4px;width:292px;height:412px;transform:translateZ(-33px)}
+.t-w{position:absolute;background:var(--tw);box-shadow:inset 0 0 0 1px #0003}
+.t-l,.t-r{width:68px;height:412px;top:4px;left:116px;background:linear-gradient(90deg,var(--tw),color-mix(in srgb,var(--tw),#000 22%))}
+.t-l{transform:translateX(-146px) rotateY(90deg)}
+.t-r{transform:translateX(146px) rotateY(90deg)}
+.t-t,.t-b{width:292px;height:68px;left:4px;top:176px}
+.t-t{transform:translateY(-206px) rotateX(90deg);background:color-mix(in srgb,var(--tw),#fff 12%)}
+.t-b{transform:translateY(206px) rotateX(90deg)}
+.bx-m{position:absolute;top:24px;width:52px;height:372px;padding:0;border:0;background:none;transform:translateZ(-14px);transition:transform .45s cubic-bezier(.3,1.3,.5,1),opacity .3s;-webkit-tap-highlight-color:transparent}
+.m0{left:18px}.m1{left:72px}.m2{left:126px}.m3{left:188px;width:92px}
+.bx-m.up{transform:translate3d(0,-26px,20px)}
+.bx-m.gone{transform:translate3d(0,-150px,150px);opacity:0;pointer-events:none}
+.bx-m.nudge{animation:nudge 1.5s ease-in-out infinite}
+@keyframes nudge{0%,55%,100%{transform:translate3d(0,0,-14px)}20%{transform:translate3d(0,-22px,16px)}}
+.bx-seal{position:absolute;left:-8px;top:304px;width:316px;height:58px;transform:translateZ(40px);opacity:0;pointer-events:none}
+.bx-seal.on{opacity:1}
+.half{position:absolute;inset:0}
+.h0{clip-path:polygon(0 -20%,47% -20%,50% 8%,46% 24%,51% 42%,47% 60%,52% 78%,48% 120%,0 120%)}
+.h1{clip-path:polygon(47% -20%,100% -20%,100% 120%,48% 120%,52% 78%,47% 60%,51% 42%,46% 24%,50% 8%)}
+.torn .h0{animation:tearL .9s cubic-bezier(.3,.1,.6,1) forwards}
+.torn .h1{animation:tearR .9s cubic-bezier(.3,.1,.6,1) forwards}
+@keyframes tearL{25%{transform:translate(-14px,-6px) rotate(-7deg)}100%{transform:translate(-150px,340px) rotate(-70deg);opacity:0}}
+@keyframes tearR{25%{transform:translate(14px,-6px) rotate(8deg)}100%{transform:translate(170px,320px) rotate(82deg);opacity:0}}
+.bx-cast{--cx:0px;position:absolute;left:6px;top:calc(4px - var(--open)*200px);width:300px;height:calc(420px + var(--open)*200px);background:var(--key);opacity:.3;border-radius:5px;transform:translate(calc(30px + var(--cx)),38px) rotate(-3deg);filter:blur(3px);transition:top .75s cubic-bezier(.3,.8,.3,1),height .75s cubic-bezier(.3,.8,.3,1),opacity .5s}
+.bx[data-pose=tray] .bx-cast{left:24px;top:-34px;width:262px;height:500px;transform:translate(calc(26px + var(--cx)),30px) rotate(-7deg)}
+.bx[data-pose=strike] .bx-cast{opacity:0}
+.bx[data-pose=strike] .bx-pose{transform:translate3d(0,var(--sy,120px),0) scale(var(--ss,1)) rotateX(-22deg) rotateZ(90deg) rotateY(-90deg)}
+@media (prefers-reduced-motion:reduce){.bx-pose,.bx-tray,.bx-m,.bx-cast{transition:none}.bx-m.nudge{animation:none;transform:translate3d(0,-22px,16px)}.torn .half{animation:none;opacity:0}}

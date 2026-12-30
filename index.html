@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Maachis</title>
+<meta name="description" content="Make someone a matchbox for New Year. Three matches, three predictions, one rocket. They strike it at midnight.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E6326E">
+<meta property="og:title" content="A matchbox for midnight">
+<meta property="og:description" content="Three matches, three predictions, one rocket. Open it at midnight.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E6326E'/%3E%3Cpath d='M14 14h4v15h-4z' fill='%23EDC690'/%3E%3Cpath d='M16 2c4 6 6 8 5.500 12-.5 3-3 4-5.500 4s-5-1-5.500-4C10 10 13 8 16 2z' fill='%23FFC72C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Rakkas&family=Rozha+One&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="box.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>if(/^(m[A-Za-z0-9-]{40,}|b-.+)$/.test(location.hash.slice(1)))document.documentElement.classList.add('gift')</script>
+
+<main id="make" class="make">
+  <section class="stage rays" id="stage" aria-label="Preview of the matchbox">
+    <header class="bar"><h1 class="mark">Maachis</h1></header>
+    <div class="show" id="show">
+      <div class="pane" id="pBox"></div>
+      <div class="pane" id="pPoster"><canvas id="posterCv" role="img" aria-label="The prediction, as your friend will see it"></canvas></div>
+      <div class="pane" id="pSky"><div class="skycard"><canvas id="skyCv" aria-hidden="true"></canvas><p id="skyWish"></p></div></div>
+    </div>
+    <p class="sample" id="sample">A sample box. Type a name to start yours.</p>
+    <div class="ways" id="ways" role="radiogroup" aria-label="Box colours"></div>
+  </section>
+
+  <section class="desk" id="desk">
+    <nav class="steps" id="steps" aria-label="Steps"></nav>
+    <div class="sheet" id="sheet">
+
+      <form class="step" data-step="0" novalidate>
+        <h2 tabindex="-1">Who is this box for?</h2>
+        <p class="lede">Three predictions and a rocket, packed in a matchbox they light at midnight.</p>
+        <div class="tag"><label for="name">For</label><input id="name" autocomplete="off" autocapitalize="words" maxlength="18" placeholder="Radhika" enterkeyhint="next"></div>
+        <div class="tag"><label for="from">From</label><input id="from" autocomplete="off" autocapitalize="words" maxlength="24" placeholder="Rohan" enterkeyhint="done"></div>
+      </form>
+
+      <form class="step" data-step="1" novalidate hidden>
+        <h2 tabindex="-1">What are they like?</h2>
+        <p class="lede">Pick whatever is most them. It becomes their brand.</p>
+        <div class="tiles" id="tiles" role="radiogroup" aria-label="Emblem"></div>
+        <div class="crop" id="crop" hidden>
+          <div class="pad" id="pad"><canvas id="padCv" width="320" height="320" aria-label="Drag to place the face in the circle"></canvas></div>
+          <div class="dials">
+            <label for="zoom">Zoom</label><input id="zoom" type="range" min="1" max="4" step="0.01" value="1">
+            <label for="punch">Ink</label><input id="punch" type="range" min="-60" max="60" step="1" value="0">
+            <button type="button" class="link" id="dropFace">Remove the photo</button>
+          </div>
+          <p class="note">Drag the picture to place their face. Only this tiny print is sent, never the photo itself.</p>
+        </div>
+        <div class="field"><label for="known">Known for</label><div class="with"><input id="known" maxlength="34" autocomplete="off"><button type="button" class="link" id="knownMore">Another idea</button></div></div>
+        <fieldset class="trio"><legend>For the small print, if you like</legend>
+          <div class="field"><label for="toCity">They’ll be in</label><input id="toCity" list="cities" maxlength="24" autocomplete="off" placeholder="Bengaluru"></div>
+          <div class="field"><label for="fromCity">You’ll be in</label><input id="fromCity" list="cities" maxlength="24" autocomplete="off" placeholder="Los Angeles"></div>
+          <div class="field"><label for="since">Friends since</label><input id="since" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2014"></div>
+        </fieldset>
+        <datalist id="cities"></datalist>
+        <input id="photo" type="file" accept="image/*" hidden>
+      </form>
+
+      <form class="step" data-step="2" novalidate hidden>
+        <h2 tabindex="-1">Write three predictions</h2>
+        <p class="lede">Each match lights up one. Names, places and old jokes work best.</p>
+        <div class="tabs" id="tabs" role="group" aria-label="Matches"></div>
+        <div class="field"><span class="lab" id="whenLab">When will it come true?</span><div class="whens" id="whens" role="radiogroup" aria-labelledby="whenLab"></div></div>
+        <div class="field" id="ownWrap" hidden><label for="own">Your own moment</label><input id="own" maxlength="26" autocomplete="off" placeholder="By my wedding"></div>
+        <div class="field"><label for="tip"><span id="tipLead">Any day now</span> you will…</label><textarea id="tip" rows="2" maxlength="84"></textarea></div>
+        <div class="ideas" id="tipIdeas" aria-label="Ideas"></div>
+      </form>
+
+      <form class="step" data-step="3" novalidate hidden>
+        <h2 tabindex="-1">What should the sky say?</h2>
+        <p class="lede">The rocket writes their name in fireworks. When the sparks fall, your wish is left in the sky.</p>
+        <div class="field"><label for="wish">Your wish</label><textarea id="wish" rows="4" maxlength="150"></textarea></div>
+        <div class="ideas" id="wishIdeas" aria-label="Ideas"></div>
+        <fieldset class="field"><legend>You two, on the terraces</legend><div class="pair" id="pair"></div></fieldset>
+      </form>
+
+      <form class="step" data-step="4" novalidate hidden>
+        <h2 tabindex="-1">Seal it and send it</h2>
+        <fieldset class="locks"><legend>When can they open it?</legend>
+          <label class="lock"><input type="radio" name="lock" value="1" checked><span><b>At midnight</b><small id="lockNote">When the new year reaches their phone.</small></span></label>
+          <label class="lock"><input type="radio" name="lock" value="0"><span><b>Straight away</b><small>As soon as they tap the link.</small></span></label>
+        </fieldset>
+        <button type="button" class="ghost wide" id="preview">Open it the way they will</button>
+        <button type="button" class="go wide" id="mint" hidden>Make the link</button>
+        <div class="send" id="sendRow"><button type="button" class="go" id="copy">Copy the link</button><a class="go wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/">Send on WhatsApp</a></div>
+        <input class="url" id="url" readonly aria-label="The link to their box">
+        <p class="note" id="linkNote"></p>
+        <div class="after"><button type="button" class="link" id="saveLabel">Save the label as a picture</button><button type="button" class="link" id="another">Start a new box</button></div>
+      </form>
+    </div>
+    <footer class="foot"><button type="button" class="link" id="back">Back</button><p class="nag" id="nag" role="status"></p><button type="button" class="go" id="next">Design their label</button></footer>
+  </section>
+</main>
+
+<main id="open" class="open" hidden>
+  <div class="ofield rays"></div>
+  <div class="ob" id="ob"></div>
+  <div class="wall" id="wall"><canvas id="oPoster" aria-hidden="true"></canvas></div>
+  <canvas class="full" id="oSky" aria-hidden="true"></canvas>
+  <canvas class="full" id="fx" aria-hidden="true"></canvas>
+  <div class="tell" id="tell"><h2 id="t1"></h2><p id="t2"></p><div class="count" id="count" role="timer" hidden></div></div>
+  <div class="wishes" id="oWish"><p class="w1"></p><p class="w2"></p><p class="w3"></p></div>
+  <div class="keep" id="keep" hidden>
+    <div class="kbox" id="kBox"></div>
+    <article class="slip"><h2 id="kTitle"></h2><ul id="kList"></ul><p class="kwish" id="kWish"></p><p class="kfrom" id="kFrom"></p>
+      <div class="kacts"><button type="button" class="go" id="kBack"></button><button type="button" class="ghost" id="kSave">Save as a picture</button><button type="button" class="link" id="kAgain">Light it again</button></div></article>
+  </div>
+  <div class="acts" id="acts"><button type="button" class="go" id="act"></button><button type="button" class="link" id="act2" hidden></button></div>
+  <div class="corner"><button type="button" class="link" id="quit" hidden>Back to editing</button><button type="button" class="link" id="mute">Sound is on</button></div>
+  <p class="sr" id="live" aria-live="polite"></p>
+</main>
+
+<div class="shot" id="shot" hidden><figure><img id="shotImg" alt="The matchbox label"><figcaption id="shotNote">Press and hold the picture to save it.</figcaption></figure><button type="button" class="go" id="shotClose">Done</button></div>
+
+<script src="art.js"></script>
+<script src="label.js"></script>
+<script src="posters.js"></script>
+<script src="night.js"></script>
+<script src="pack.js"></script>
+<script src="places.js"></script>
+<script src="sound.js"></script>
+<script src="box.js"></script>
+<script src="open.js"></script>
+<script src="make.js"></script>
+</body>
+</html>

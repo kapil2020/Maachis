@@ -14,8 +14,8 @@ const SAMPLES = [
   { name: 'Ira', emblem: 'owl', way: 'jamun', known: 'Online at 3 a.m.', from: 'Sam', since: 2018, toCity: 'Goa', fromCity: 'Delhi' },
 ];
 const WISHES = ['Same sky, different terrace. Happy New Year, you.', 'May your good news arrive in threes and your Mondays be short.', 'You made this year lighter. I owe you a brighter one.', 'Whatever this year throws at you, I’m holding the other end.', 'Go be happy on purpose this year. I’ll bring snacks.', 'I hope it all gets a little easier, and a lot louder.'];
-const NEXT = ['Design their label', 'Fill the matches', 'Add the rocket', 'Seal the box'];
-const fresh = () => ({ name: '', from: '', emblem: 'tiger', way: 'rani', known: '', mine: false, since: '', toCity: '', fromCity: '', tips: [{ when: 'any', text: '', custom: '' }, { when: 'rain', text: '', custom: '' }, { when: 'diwali', text: '', custom: '' }], wish: '', pair: M.PAIR, lock: 1, faceBytes: null, face: null });
+const NEXT = ['Design their label', 'Write predictions', 'Add your wish', 'Finish'];
+const fresh = () => ({ name: '', from: '', emblem: 'tiger', way: 'rani', known: '', mine: false, since: '', toCity: '', fromCity: '', tips: [{ when: 'any', text: '', custom: '' }, { when: 'rain', text: '', custom: '' }, { when: 'diwali', text: '', custom: '' }], wish: '', pair: M.PAIR, lock: 0, faceBytes: null, face: null });
 
 /* Inside claude.ai a link can only be short, so the owner saves each box beside the page. Anywhere else the box travels in the link. */
 const framed = inFrameNow() && !!(window.claude && window.claude.use); let assets, minted = null;
@@ -43,7 +43,7 @@ const skyText = () => { id('skyWish').textContent = S.wish || WISHES[0]; };
 /* ---------- pieces of the form ---------- */
 const stick = (state, ink) => `<svg viewBox="0 -8 24 66" aria-hidden="true"><rect x="9.5" y="14" width="5" height="42" rx="1" fill="#EDC690" stroke="var(--key)" stroke-width="2"/>` + (state === 'done' ? '<path d="M9.6 14h4.8v20l-1.7-3-1.2 4-1.9-4z" fill="#2B1A1E"/>' : '') + (state === 'now' ? '<g class="fl"><path d="M12-7C18 1 21 6 20 13c-1 6-5 8-8 8s-7-2-8-8C3 7 9 3 12-7Z" fill="#FF8A1F" stroke="var(--key)" stroke-width="2" stroke-linejoin="round"/><path d="M12.4 3C15 7 17 10 16 14c-.6 3-2.400 4-4 4s-3.600-1-4-4c-.4-3 3-5 4.400-11Z" fill="#FFC72C"/></g>' : `<ellipse cx="12" cy="13" rx="5.600" ry="8" fill="${state === 'done' ? '#2B1A1E' : state === 'bare' ? 'none' : ink}" stroke="${state === 'bare' ? 'none' : 'var(--key)'}" stroke-width="2"/>`) + '</svg>';
 const INK = ['#E6326E', '#FF8A1F', '#0C7C86', '#2350D2', '#1E9E57'];
-const drawSteps = () => { id('steps').replaceChildren(...['Who', 'Label', 'Matches', 'Rocket', 'Send'].map((t, i) => { const b = $('button'); b.type = 'button'; b.innerHTML = stick(i < step ? 'done' : i === step ? 'now' : 'next', INK[i]); b.append(t); if (i === step) b.setAttribute('aria-current', 'step'); b.onclick = () => { if (i <= step) go(i); else if (check(true)) go(Math.min(i, reach())); }; return b; })); };
+const drawSteps = () => { id('steps').replaceChildren(...['Who', 'Label', 'Predict', 'Wish', 'Send'].map((t, i) => { const b = $('button'); b.type = 'button'; b.innerHTML = stick(i < step ? 'done' : i === step ? 'now' : 'next', INK[i]); b.append(t); if (i === step) b.setAttribute('aria-current', 'step'); b.onclick = () => { if (i <= step) go(i); else if (check(true)) go(Math.min(i, reach())); }; return b; })); };
 /* how far the box is filled in */
 const reach = () => !S.name.trim() || !S.from.trim() ? 0 : S.tips.some(t => !t.text.trim()) ? 2 : !S.wish.trim() ? 3 : 4;
 
@@ -100,7 +100,7 @@ id('zoom').oninput = e => { if (crop) { crop.z = +e.target.value; inkFace(); } }
 const whenLabel = t => t.when === 'own' ? t.custom || 'One fine day' : M.WHENS[t.when].label;
 const ideasFor = t => t.when === 'own' ? M.WHENS.year.ways : M.WHENS[t.when].ways;
 const hint = i => ideasFor(S.tips[i])[0];
-const drawTabs = () => id('tabs').replaceChildren(...S.tips.map((t, i) => { const b = $('button'); b.type = 'button'; b.setAttribute('aria-pressed', i === tip); b.innerHTML = stick(t.text.trim() ? 'next' : 'bare', INK[i]); b.append(['First match', 'Second match', 'Third match'][i]); b.onclick = () => { tip = i; match(); }; return b; }));
+const drawTabs = () => id('tabs').replaceChildren(...S.tips.map((t, i) => { const b = $('button'); b.type = 'button'; b.setAttribute('aria-pressed', i === tip); b.innerHTML = stick(t.text.trim() ? 'next' : 'bare', INK[i]); b.append(`Prediction ${i + 1}`); b.onclick = () => { tip = i; match(); }; return b; }));
 const drawWhens = () => {
   const host = id('whens'), way = M.way(S.way), ids = [...M.WHEN_IDS, 'own'];
   if (!host.children.length) { for (const v of ids) { const b = $('button', 'when', [$('canvas')]); b.type = 'button'; b.dataset.v = v; b.setAttribute('role', 'radio'); b.append(v === 'own' ? 'Your own' : M.WHENS[v].short); b.onclick = () => { S.tips[tip].when = v; M.sound.tap(); ideaAt.tip = 0; match(true); if (v === 'own') id('own').focus(); save(); }; host.append(b); } }
@@ -110,7 +110,7 @@ const drawWhens = () => {
 const ideas = (host, key, list, use) => { const a = ideaAt[key] || 0, pickd = [0, 1, 2].map(i => list[(a + i) % list.length]); host.replaceChildren(...pickd.map(t => { const b = $('button', 'idea'); b.type = 'button'; b.textContent = t; b.onclick = () => { use(t); M.sound.tap(); }; return b; }), (() => { const b = $('button', 'link'); b.type = 'button'; b.textContent = 'More ideas'; b.onclick = () => { ideaAt[key] = (a + 3) % list.length; ideas(host, key, list, use); }; return b; })()); };
 const tipIdeas = () => ideas(id('tipIdeas'), 'tip', ideasFor(S.tips[tip]), t => { S.tips[tip].text = t; id('tip').value = t; tipsChanged(); });
 const tipsChanged = () => { drawTabs(); posterSoon(); nag(''); save(); };
-const match = soft => { const t = S.tips[tip]; drawTabs(); drawWhens(); id('ownWrap').hidden = t.when !== 'own'; id('own').value = t.custom; id('tip').value = t.text; id('tip').placeholder = hint(tip); id('tipLead').textContent = whenLabel(t); tipIdeas(); posterSoon(); nag(''); id('next').textContent = tip < 2 ? 'Next match' : NEXT[2]; if (!soft) { id('posterCv').animate(M.calm.matches ? [] : [{ transform: 'rotate(5deg) translateY(24px) scale(.94)', opacity: .2 }, { transform: 'rotate(-2.2deg)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.15)' }); const w = id('whens').querySelector('[aria-checked=true]'); if (w) id('whens').scrollTo({ left: w.offsetLeft - 90 }); } };
+const match = soft => { const t = S.tips[tip]; drawTabs(); drawWhens(); id('ownWrap').hidden = t.when !== 'own'; id('own').value = t.custom; id('tip').value = t.text; id('tip').placeholder = hint(tip); id('tipLead').textContent = whenLabel(t); tipIdeas(); posterSoon(); nag(''); id('next').textContent = tip < 2 ? 'Next prediction' : NEXT[2]; if (!soft) { id('posterCv').animate(M.calm.matches ? [] : [{ transform: 'rotate(5deg) translateY(24px) scale(.94)', opacity: .2 }, { transform: 'rotate(-2.2deg)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.15)' }); const w = id('whens').querySelector('[aria-checked=true]'); if (w) id('whens').scrollTo({ left: w.offsetLeft - 90 }); } };
 id('own').oninput = e => { S.tips[tip].custom = e.target.value; id('tipLead').textContent = whenLabel(S.tips[tip]); posterSoon(); save(); };
 id('tip').oninput = e => { S.tips[tip].text = e.target.value.replace(/\n/g, ' '); tipsChanged(); };
 
@@ -122,15 +122,13 @@ const pairUp = () => {
 };
 
 /* ---------- sending ---------- */
-const lockWords = () => {
-  const p = M.place(S.toCity), local = new Date(YEAR, 0, 1), el = id('lockNote'); let t = `When ${YEAR} reaches their phone’s clock.`;
-  if (p) { const m = M.midnightIn(p[1], YEAR); t = Math.abs(m - local) < 6e4 ? `When ${YEAR} reaches ${p[0]}, same as you.` : `Midnight in ${p[0]} is ${m.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} on ${m.toLocaleDateString([], { weekday: 'long' })} for you.`; }
-  el.textContent = t; document.querySelector('.locks').hidden = local <= new Date();
-};
-const seal = async () => { if (new Date(YEAR, 0, 1) <= new Date()) S.lock = 0; token = await M.pack({ ...data() }); box.words(S.lock ? 'Do not open before midnight' : 'Open any time'); box.sealed(true); sending(); };
+const early = () => new Date(YEAR, 0, 1) > new Date();
+/* they may open it now or wait for their own midnight; say when that is for you */
+const lockWords = () => { const p = M.place(S.toCity); let t = 'They can open it right away.'; if (early()) { t = 'They can open it right away, or save it for midnight on New Year’s Eve, wherever they live.'; if (p) { const m = M.midnightIn(p[1], YEAR); if (Math.abs(m - new Date(YEAR, 0, 1)) > 6e4) t += ` Midnight in ${p[0]} is ${m.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} on ${m.toLocaleDateString([], { weekday: 'long' })} for you.`; } } id('lockNote').textContent = t; };
+const seal = async () => { S.lock = 0; token = await M.pack({ ...data() }); box.words(early() ? 'Open now, or at midnight' : `Happy ${YEAR}`); box.sealed(true); sending(); };
 const sending = () => {
   const ready = !framed || (minted && minted.token === token), url = framed ? ready ? minted.url : '' : link(); id('sendRow').hidden = id('url').hidden = !ready; id('mint').hidden = ready || !assets; id('url').value = url;
-  id('wa').href = 'https://wa.me/?text=' + encodeURIComponent(`${S.name.trim()}, I made you a matchbox. ${S.lock ? 'No lighting it before midnight.' : 'Light it whenever you like.'}\n${url}`);
+  id('wa').href = 'https://wa.me/?text=' + encodeURIComponent(`${S.name.trim()}, I made you a New Year surprise! ${early() ? 'Open it now, or save it for midnight' : 'Open it here'}:\n${url}`);
   id('linkNote').textContent = !framed ? 'The whole box travels inside this link. Nothing is saved on a server, and anyone with the link can open it.' : assets ? 'The box is saved with this page. For your friend to open it, first use Share to let anyone with the link in.' : assets === null ? 'You can make boxes and try them here. Sending from this page works only for its owner.' : 'Getting the link ready…';
 };
 id('mint').onclick = async () => { const b = id('mint'); b.disabled = true; b.textContent = 'Making the link…'; const t = token; try { const r = await assets.upload(new Blob([t], { type: 'text/plain' })); minted = { token: t, url: root0() + '#b-' + String(r.id).replace(/_/g, '--') }; nag(''); } catch (e) { nag('The link could not be made. Try once more.'); } b.disabled = false; b.textContent = 'Make the link'; sending(); if (!id('sendRow').hidden) id('copy').focus(); };
@@ -139,8 +137,7 @@ if (framed) { window.claude.use('assets').then(a => { assets = a || null; }, () 
 const fetchBox = async h => { const r = await fetch('/_blob/' + h.slice(2).replace(/--/g, '_')); if (!r.ok) throw Error('gone'); const t = (await r.text()).trim(); if (!M.isBox(t)) throw Error('not a box'); return M.unpack(t); };
 id('copy').onclick = async () => { const b = id('copy'); try { await navigator.clipboard.writeText(id('url').value); b.textContent = 'Link copied'; M.sound.tap(); } catch (e) { id('url').focus(); id('url').select(); b.textContent = 'Select and copy below'; } setTimeout(() => { b.textContent = 'Copy the link'; }, 2400); };
 id('url').onfocus = e => e.target.select();
-document.querySelectorAll('[name=lock]').forEach(r => r.onchange = () => { S.lock = +r.value; seal(); save(); });
-id('preview').onclick = () => { M.sound.wake(); M.openGift(M.clean({ ...data() }), { preview: true, back: () => { make.hidden = false; go(4); } }); make.hidden = true; };
+id('preview').onclick = () => { filmOff(); M.sound.wake(); M.openGift(M.clean({ ...data() }), { preview: true, back: () => { make.hidden = false; go(4); } }); make.hidden = true; };
 
 /* same sender, next friend */
 id('another').onclick = () => { S = { ...fresh(), from: S.from, fromCity: S.fromCity, pair: S.pair.slice(0, 3) + M.PAIR.slice(3) }; crop = null; minted = null; tip = 0; ideaAt = {}; id('photo').value = ''; id('name').value = ''; id('from').value = S.from; M.sound.slide(); go(0, true); id('name').focus(); save(); };
@@ -165,6 +162,16 @@ M.savePicture = (cv, name) => new Promise(done => cv.toBlob(async blob => {
 id('shotClose').onclick = () => { id('shot').hidden = true; };
 id('saveLabel').onclick = () => M.savePicture(M.keepsake(data()), `${S.name} matchbox`);
 
+/* ---------- the film: plays once by itself, then whenever asked ---------- */
+let film = null; const SEEN = 'maachis.film', seen = () => { try { return localStorage.getItem(SEEN); } catch (e) { return null; } };
+const filmOff = () => { if (film) film.stop(); id('fhost').hidden = id('skip').hidden = true; make.classList.remove('filming'); };
+const filmOn = asked => { if (!film) film = new M.Film(id('fhost'), { top: innerWidth <= 860 ? 34 : 0, done: () => { filmOff(); if (step === 0) parade(); } }); clearInterval(timer); id('fhost').hidden = id('skip').hidden = false; { const e = [...document.querySelectorAll('[data-step="0"] h2,[data-step="0"] .lede')].filter(q => q.offsetHeight).pop(); id('sheet').scrollTop = 0; if (e) make.style.setProperty('--desk', Math.ceil(e.getBoundingClientRect().bottom - id('desk').getBoundingClientRect().top + 20) + 'px'); } make.classList.add('filming'); M.dress('rani'); if (asked) M.sound.wake(); film.play(); try { localStorage.setItem(SEEN, '1'); } catch (e) {} };
+const filmEnd = () => { filmOff(); M.sound.hush(); if (step === 0) parade(); };
+for (const f of ['name', 'from']) id(f).addEventListener('focus', () => { if (film && film.on) filmEnd(); });
+id('watch').onclick = () => { filmOn(true); id('skip').focus({ preventScroll: true }); }; id('skip').onclick = () => { filmEnd(); id('watch').focus({ preventScroll: true }); };
+/* sample boxes take turns until someone types */
+const parade = () => { clearInterval(timer); M.dress(shown().way); redraw(); if (S.name || S.from || M.calm.matches) return; timer = setInterval(() => { if (document.hidden || document.activeElement === id('name') || document.activeElement === id('from') || make.hidden) return; box.spin(() => { demo++; M.dress(shown().way); redraw(); }); }, 3800); };
+
 /* ---------- moving between steps ---------- */
 const nag = t => { id('nag').textContent = t; };
 const check = all => {
@@ -179,14 +186,14 @@ const go = (n, quiet) => {
   step = n; make.className = 'make step' + n + (S.name || S.from ? ' typed' : ''); clearInterval(timer);
   document.querySelectorAll('.step').forEach(f => { const on = +f.dataset.step === n; f.hidden = !on; f.classList.toggle('in', on); });
   drawSteps(); nag(''); id('next').textContent = NEXT[n] || ''; id('sheet').scrollTop = 0; box.sealed(false); box.open(0); M.dress(shown().way);
-  if (n === 0) { pane('pBox'); box.pose('label'); redraw(); if (!S.name && !S.from && !M.calm.matches) timer = setInterval(() => { if (document.hidden || document.activeElement === id('name') || document.activeElement === id('from') || make.hidden) return; box.spin(() => { demo++; M.dress(shown().way); redraw(); }); }, 3800); }
+  filmOff(); if (n === 0) { pane('pBox'); box.pose('label'); parade(); if (!S.name && !S.from && !seen() && !M.calm.matches) filmOn(); }
   if (n === 1) { if (!S.known) S.known = M.EMBLEMS[S.emblem].known[0]; for (const k of ['known', 'toCity', 'fromCity', 'since']) id(k).value = S[k]; pane('pBox'); box.pose('label'); redraw(); tiles(); drawWays(); id('crop').hidden = !crop; }
   if (n === 2) { pane('pPoster'); const i = S.tips.findIndex(t => !t.text.trim()); tip = i < 0 ? 0 : i; match(); }
   if (n === 3) { pane('pSky'); id('wish').value = S.wish; id('wish').placeholder = WISHES[0]; ideas(id('wishIdeas'), 'wish', WISHES, t => { S.wish = t; id('wish').value = t; skyText(); nag(''); save(); }); requestAnimationFrame(sky); pairUp(); }
-  if (n === 4) { pane('pBox'); box.pose('gift'); redraw(); document.querySelectorAll('[name=lock]').forEach(r => { r.checked = +r.value === S.lock; }); lockWords(); seal(); }
+  if (n === 4) { pane('pBox'); box.pose('gift'); redraw(); lockWords(); seal(); }
   if (!quiet) document.querySelector(`.step[data-step="${n}"] h2`).focus({ preventScroll: true });
 };
-id('next').onclick = () => { M.sound.wake(); if (!check()) return; M.sound.slide(); if (step === 2) { const i = S.tips.findIndex(t => !t.text.trim()); if (tip < 2) { tip++; id('sheet').scrollTop = 0; return match(); } if (i >= 0) { tip = i; match(); nag('This match still needs a prediction.'); return; } } go(step + 1); };
+id('next').onclick = () => { M.sound.wake(); if (film && film.on) filmEnd(); if (!check()) return; M.sound.slide(); if (step === 2) { const i = S.tips.findIndex(t => !t.text.trim()); if (tip < 2) { tip++; id('sheet').scrollTop = 0; return match(); } if (i >= 0) { tip = i; match(); nag('This one is still empty.'); return; } } go(step + 1); };
 id('back').onclick = () => { if (step === 2 && tip > 0) { tip--; return match(); } go(Math.max(0, step - 1)); };
 document.querySelectorAll('.step').forEach(f => { f.onsubmit = e => e.preventDefault(); });
 /* Enter moves on, the way people expect */
@@ -195,8 +202,8 @@ id('tip').onkeydown = id('wish').onkeydown = e => { if (e.key === 'Enter' && !e.
 
 /* ---------- typing ---------- */
 const bind = (k, fn) => { id(k).oninput = e => { S[k] = e.target.value; if (fn) fn(); nag(''); redraw(); save(); }; };
-bind('name', () => { if (S.name && step === 0) { const z = SAMPLES[demo % SAMPLES.length]; if (!S.picked) { S.picked = true; S.emblem = z.emblem; S.way = z.way; S.known = z.known; } clearInterval(timer); make.classList.add('typed'); } M.dress(shown().way); });
-bind('from', () => { if (S.from) { clearInterval(timer); make.classList.add('typed'); } }); bind('known', () => { S.mine = !!S.known.trim(); }); bind('toCity'); bind('fromCity'); bind('since', () => { S.since = S.since.replace(/\D/g, '').slice(0, 4); id('since').value = S.since; });
+bind('name', () => { filmOff(); if (S.name && step === 0) { const z = SAMPLES[demo % SAMPLES.length]; if (!S.picked) { S.picked = true; S.emblem = z.emblem; S.way = z.way; S.known = z.known; } clearInterval(timer); make.classList.add('typed'); } M.dress(shown().way); });
+bind('from', () => { filmOff(); if (S.from) { clearInterval(timer); make.classList.add('typed'); } }); bind('known', () => { S.mine = !!S.known.trim(); }); bind('toCity'); bind('fromCity'); bind('since', () => { S.since = S.since.replace(/\D/g, '').slice(0, 4); id('since').value = S.since; });
 id('wish').oninput = e => { S.wish = e.target.value; skyText(); nag(''); save(); };
 id('knownMore').onclick = () => { const all = M.EMBLEMS[S.emblem].known; ideaAt.known = ((ideaAt.known || 0) + 1) % all.length; S.known = all[ideaAt.known]; S.mine = false; id('known').value = S.known; M.sound.tap(); redraw(); save(); };
 id('cities').replaceChildren(...M.PLACES.filter(p => !['Bangalore', 'Gurgaon', 'New Delhi'].includes(p[0])).map(p => { const o = $('option'); o.value = p[0]; return o; }));
@@ -216,7 +223,7 @@ const fit = () => { const r = id('pBox').getBoundingClientRect(); if (r.width) b
 const start = async saved => {
   box = new M.Box(id('pBox')); box.follow(id('stage'), 1); M.dress('rani'); await fonts(); fit(); new ResizeObserver(fit).observe(id('pBox'));
   const h = location.hash.slice(1);
-  if (M.isBox(h) || /^b-.+/.test(h)) { let d = null; try { d = h[1] === '-' ? await fetchBox(h) : M.unpack(h); } catch (e) {} root.classList.remove('gift'); if (d) { make.hidden = true; document.title = `A matchbox for ${d.name}`; await M.deva(d.name + d.from + d.wish + d.tips.map(t => t.text).join('')); M.openGift(d, { token: h }); return; } ready = true; make.hidden = false; go(0); nag('That link didn’t open. Ask them to send it again.'); return; }
+  if (M.isBox(h) || /^b-.+/.test(h)) { let d = null; try { d = h[1] === '-' ? await fetchBox(h) : M.unpack(h); } catch (e) {} root.classList.remove('gift'); if (d) { make.hidden = true; document.title = `A New Year surprise for ${d.name}`; await M.deva(d.name + d.from + d.wish + d.tips.map(t => t.text).join('')); M.openGift(d, { token: h }); return; } ready = true; make.hidden = false; go(0); nag('That link didn’t open. Ask them to send it again.'); return; }
   root.classList.remove('gift');
   let d = saved; try { localStorage.removeItem('maachis.draft.1'); } catch (e) {} if (!d) try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   const typed = { name: id('name').value, from: id('from').value }; const at = load(d); ready = true; if (typed.name) S.name = typed.name; if (typed.from) S.from = typed.from; await M.deva(S.name + S.from + S.known + S.wish); id('name').value = S.name; id('from').value = S.from; go(at, true);

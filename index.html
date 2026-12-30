@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Maachis</title>
-<meta name="description" content="Make someone a matchbox for New Year. Three matches, three predictions, one rocket. They strike it at midnight.">
+<meta name="description" content="Send a friend a New Year surprise: a matchbox that opens on their phone. Each match they strike lights up a prediction you wrote. Free, no sign-up.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#E6326E">
-<meta property="og:title" content="A matchbox for midnight">
-<meta property="og:description" content="Three matches, three predictions, one rocket. Open it at midnight.">
+<meta property="og:title" content="A New Year surprise in a matchbox">
+<meta property="og:description" content="Strike the matches to read your predictions for 2027. Open it any time.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kapil2020.github.io/Maachis/">
-<meta property="og:image" content="https://kapil2020.github.io/Maachis/og.jpg">
+<meta property="og:image" content="https://kapil2020.github.io/Maachis/og.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,21 +19,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Rakkas&family=Rozha+One&family=Shrikhand&display=swap">
-<link rel="stylesheet" href="box.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="box.css?v=b67cd74e">
+<link rel="stylesheet" href="style.css?v=d3184a54">
 </head>
 <body>
 <script>if(/^(m[A-Za-z0-9-]{40,}|b-.+)$/.test(location.hash.slice(1)))document.documentElement.classList.add('gift')</script>
 
 <main id="make" class="make">
   <section class="stage rays" id="stage" aria-label="Preview of the matchbox">
-    <header class="bar"><h1 class="mark">Maachis</h1></header>
+    <div class="fhost" id="fhost" hidden></div>
+    <header class="bar"><h1 class="mark">Maachis</h1><button type="button" class="plate" id="skip" hidden>Skip</button></header>
     <div class="show" id="show">
       <div class="pane" id="pBox"></div>
       <div class="pane" id="pPoster"><canvas id="posterCv" role="img" aria-label="The prediction, as your friend will see it"></canvas></div>
       <div class="pane" id="pSky"><div class="skycard"><canvas id="skyCv" aria-hidden="true"></canvas><p id="skyWish"></p></div></div>
     </div>
-    <p class="sample" id="sample">A sample box. Type a name to start yours.</p>
+    <button type="button" class="go watch" id="watch">Watch how it works</button>
     <div class="ways" id="ways" role="radiogroup" aria-label="Box colours"></div>
   </section>
 
@@ -42,15 +43,16 @@
     <div class="sheet" id="sheet">
 
       <form class="step" data-step="0" novalidate>
-        <h2 tabindex="-1">Who is this box for?</h2>
-        <p class="lede">Three predictions and a rocket, packed in a matchbox they light at midnight.</p>
+        <h2 tabindex="-1">Send a friend a <span class="nb">New Year</span> surprise</h2>
+        <p class="lede">A matchbox that opens on their phone. Each match lights up a prediction you wrote.</p>
+        <ol class="sr"><li>Make a matchbox with your friend’s name on it.</li><li>Hide three predictions and a wish inside.</li><li>Send them the link.</li><li>They strike each match and read a prediction by its light.</li><li>A rocket writes their name in fireworks and shows your wish.</li></ol>
         <div class="tag"><label for="name">For</label><input id="name" autocomplete="off" autocapitalize="words" maxlength="18" placeholder="Radhika" enterkeyhint="next"></div>
         <div class="tag"><label for="from">From</label><input id="from" autocomplete="off" autocapitalize="words" maxlength="24" placeholder="Rohan" enterkeyhint="done"></div>
       </form>
 
       <form class="step" data-step="1" novalidate hidden>
         <h2 tabindex="-1">What are they like?</h2>
-        <p class="lede">Pick whatever is most them. It becomes their brand.</p>
+        <p class="lede">Pick the picture that is most like them. It goes on their matchbox.</p>
         <div class="tiles" id="tiles" role="radiogroup" aria-label="Emblem"></div>
         <div class="crop" id="crop" hidden>
           <div class="pad" id="pad"><canvas id="padCv" width="320" height="320" aria-label="Drag to place the face in the circle"></canvas></div>
@@ -73,7 +75,7 @@
 
       <form class="step" data-step="2" novalidate hidden>
         <h2 tabindex="-1">Write three predictions</h2>
-        <p class="lede">Each match lights up one. Names, places and old jokes work best.</p>
+        <p class="lede">What will happen to them this year? Be kind, funny or bold. Names and old jokes work best.</p>
         <div class="tabs" id="tabs" role="group" aria-label="Matches"></div>
         <div class="field"><span class="lab" id="whenLab">When will it come true?</span><div class="whens" id="whens" role="radiogroup" aria-labelledby="whenLab"></div></div>
         <div class="field" id="ownWrap" hidden><label for="own">Your own moment</label><input id="own" maxlength="26" autocomplete="off" placeholder="By my wedding"></div>
@@ -82,20 +84,17 @@
       </form>
 
       <form class="step" data-step="3" novalidate hidden>
-        <h2 tabindex="-1">What should the sky say?</h2>
-        <p class="lede">The rocket writes their name in fireworks. When the sparks fall, your wish is left in the sky.</p>
+        <h2 tabindex="-1">Now add your wish</h2>
+        <p class="lede">At the end, a rocket writes their name in fireworks. Then your wish appears in the sky.</p>
         <div class="field"><label for="wish">Your wish</label><textarea id="wish" rows="4" maxlength="150"></textarea></div>
         <div class="ideas" id="wishIdeas" aria-label="Ideas"></div>
         <fieldset class="field"><legend>You two, on the terraces</legend><div class="pair" id="pair"></div></fieldset>
       </form>
 
       <form class="step" data-step="4" novalidate hidden>
-        <h2 tabindex="-1">Seal it and send it</h2>
-        <fieldset class="locks"><legend>When can they open it?</legend>
-          <label class="lock"><input type="radio" name="lock" value="1" checked><span><b>At midnight</b><small id="lockNote">When the new year reaches their phone.</small></span></label>
-          <label class="lock"><input type="radio" name="lock" value="0"><span><b>Straight away</b><small>As soon as they tap the link.</small></span></label>
-        </fieldset>
-        <button type="button" class="ghost wide" id="preview">Open it the way they will</button>
+        <h2 tabindex="-1">Send it to them</h2>
+        <p class="lede"><span id="lockNote">They can open it right away.</span></p>
+        <button type="button" class="ghost wide" id="preview">See it the way they will</button>
         <button type="button" class="go wide" id="mint" hidden>Make the link</button>
         <div class="send" id="sendRow"><button type="button" class="go" id="copy">Copy the link</button><a class="go wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/">Send on WhatsApp</a></div>
         <input class="url" id="url" readonly aria-label="The link to their box">
@@ -120,22 +119,25 @@
     <article class="slip"><h2 id="kTitle"></h2><ul id="kList"></ul><p class="kwish" id="kWish"></p><p class="kfrom" id="kFrom"></p>
       <div class="kacts"><button type="button" class="go" id="kBack"></button><button type="button" class="ghost" id="kSave">Save as a picture</button><button type="button" class="link" id="kAgain">Light it again</button></div></article>
   </div>
-  <div class="acts" id="acts"><button type="button" class="go" id="act"></button><button type="button" class="link" id="act2" hidden></button></div>
+  <div class="acts" id="acts"><button type="button" class="go" id="act"></button><button type="button" class="link" id="act2" hidden></button><button type="button" class="link" id="act3" hidden>What is this?</button></div>
   <div class="corner"><button type="button" class="link" id="quit" hidden>Back to editing</button><button type="button" class="link" id="mute">Sound is on</button></div>
   <p class="sr" id="live" aria-live="polite"></p>
 </main>
 
+<div class="explain" id="explain" role="dialog" aria-modal="true" aria-label="What this is" hidden><div class="ehost" id="ehost"></div><button type="button" class="go" id="gotit">Got it</button></div>
+
 <div class="shot" id="shot" hidden><figure><img id="shotImg" alt="The matchbox label"><figcaption id="shotNote">Press and hold the picture to save it.</figcaption></figure><button type="button" class="go" id="shotClose">Done</button></div>
 
-<script src="art.js"></script>
-<script src="label.js"></script>
-<script src="posters.js"></script>
-<script src="night.js"></script>
-<script src="pack.js"></script>
-<script src="places.js"></script>
-<script src="sound.js"></script>
-<script src="box.js"></script>
-<script src="open.js"></script>
-<script src="make.js"></script>
+<script src="art.js?v=29254187"></script>
+<script src="label.js?v=2c505554"></script>
+<script src="posters.js?v=fb49c7f8"></script>
+<script src="night.js?v=5b2f6f3e"></script>
+<script src="pack.js?v=322b97a7"></script>
+<script src="places.js?v=4694ecfd"></script>
+<script src="sound.js?v=d95e4fda"></script>
+<script src="box.js?v=8a5e0800"></script>
+<script src="open.js?v=c7421748"></script>
+<script src="film.js?v=f6527bba"></script>
+<script src="make.js?v=f57ed201"></script>
 </body>
 </html>

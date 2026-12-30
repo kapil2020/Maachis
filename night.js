@@ -42,7 +42,7 @@ M.drawNight = (ctx, W, H, d) => {
   x.fillStyle = mix(way.key, '#05030f', .35); x.fillRect(0, 0, w, h);
   for (let i = 1; i <= 7; i++) { x.fillStyle = mix(way.key, way.dusk, Math.pow(i / 7, 1.35)); x.beginPath(); x.ellipse(cx, by, R * (1 - i * .118) * (tall ? .98 : 1), R * (1 - i * .118), 0, 0, TAU); x.fill(); }
   const n = round(w * h / (5200 * u * u)); for (let i = 0; i < n; i++) { const a = r() * w, b = r() * h * .7, s = (1.4 + r() * r() * 7) * u; if (Math.abs(a / w - .5) < (tall ? .4 : .24) && b > h * .1 && b < h * (tall ? .42 : .5) && s > 2.6 * u) continue; p.fill(star(a, b, s, 4, .28), i % 4 ? 'paper' : 'c'); }
-  p.at(w * (tall ? .86 : .87), h * (tall ? .605 : .3), u * .8, .3, () => p.fill('M10,-34A36,36 0 1 0 34,16A30,30 0 1 1 10,-34Z', 'c'));
+  if (d.moon !== 0) p.at(w * (tall ? .86 : .87), h * (tall ? .605 : .3), u * .8, .3, () => p.fill('M10,-34A36,36 0 1 0 34,16A30,30 0 1 1 10,-34Z', 'c'));
 
   /* the towns far off */
   const far = (y, ink, sc, seed) => { const q = rng(seed); let a = -20; while (a < w + 20) { const bw = (26 + q() * 40) * u * sc, bh = (24 + q() * 64) * u * sc, t = q(), top = y - bh; x.fillStyle = ink; x.fillRect(a, top, bw + 1, h - top);

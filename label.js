@@ -100,10 +100,10 @@ M.drawLabel = (ctx, W, H, d) => {
   /* the brand: their name */
   const name = (d.name || 'Radhika').trim(), latin = LATIN.test(name), rows = M.split(x, name, 446), two = rows.length > 1, R = 640;
   const size = min(...rows.map(t => M.fit(x, t, BIG, 400, '', latin ? 446 : 430, two ? 80 : 142, 26))), rise = size * (latin ? .7 : .78);
-  rows.forEach((t, i) => { M.setFont(x, size, BIG); const wide = x.measureText(t).width, drop = latin ? R - sqrt(R * R - wide * wide / 4) : 0; const base = two ? 84 + rise + i * size * .98 : 84 + (152 - rise - drop) * .42 + rise; M.signText(p, t, 298, base, size, { r: latin ? R : 0, ink: 'a' }); });
+  if (!d.bare) rows.forEach((t, i) => { M.setFont(x, size, BIG); const wide = x.measureText(t).width, drop = latin ? R - sqrt(R * R - wide * wide / 4) : 0; const base = two ? 84 + rise + i * size * .98 : 84 + (152 - rise - drop) * .42 + rise; M.signText(p, t, 298, base, size, { r: latin ? R : 0, ink: 'a' }); });
 
   /* emblem breaks out of its ring */
-  if (!d.face) { x.save(); x.translate(300, cy); x.scale(.95, .95); M.drawEmblem(x, d.emblem, way, { plate: 'HNY ' + year }); x.restore(); }
+  if (!d.face && !d.bare) { x.save(); x.translate(300, cy); x.scale(.95, .95); M.drawEmblem(x, d.emblem, way, { plate: 'HNY ' + year }); x.restore(); }
 
   /* ribbon: what they are known for */
   const say = (d.known || '').trim() || M.EMBLEMS[d.emblem || 'tiger'].known[0], ry = 648;
@@ -111,7 +111,7 @@ M.drawLabel = (ctx, W, H, d) => {
   for (const s of [1, -1]) { x.save(); x.translate(300, 0); x.scale(s, 1); p.both(poly([[-262, ry + 30], [-196, ry + 20], [-196, ry + 78], [-262, ry + 88], [-240, ry + 58]]), 'rani', 5).fill(poly([[-222, ry + 66], [-196, ry + 62], [-196, ry + 78]]), 'key'); x.restore(); }
   p.both(wave(78, 522, 56), 'paper', 5.5);
   const ss = M.fit(x, say, CAPS, 800, 'condensed', 404, 41, 13); M.setFont(x, ss, CAPS, 800, 'condensed'); x.fillStyle = way.key; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
-  if (LATIN.test(say)) arc(x, say, 300, ry + 22 + ss * .33 + 1236, 1236, (c, dx) => x.fillText(c, dx, 0)); else { x.textAlign = 'center'; x.fillText(say, 300, ry + 24 + ss * .33); }
+  if (d.bare) ; else if (LATIN.test(say)) arc(x, say, 300, ry + 22 + ss * .33 + 1236, 1236, (c, dx) => x.fillText(c, dx, 0)); else { x.textAlign = 'center'; x.fillText(say, 300, ry + 24 + ss * .33); }
 
   /* foot */
   const from = (d.from || 'Rohan').trim(), tc = (d.toCity || '').trim(), fc = (d.fromCity || '').trim();

@@ -6,7 +6,10 @@ const $ = (tag, cls, kids = []) => { const e = document.createElement(tag); if (
 M.$ = $;
 M.calm = matchMedia('(prefers-reduced-motion: reduce)');
 const dpr = () => Math.min(2.5, window.devicePixelRatio || 1);
-const paint = (cv, w, h, k, fn) => { const r = dpr() * k; cv.width = Math.round(w * r); cv.height = Math.round(h * r); fn(cv.getContext('2d'), cv.width, cv.height); };
+/* still pictures are drawn by the processor, not the graphics card, which sometimes forgets them */
+const paint = (cv, w, h, k, fn) => { const r = dpr() * k; cv.width = Math.round(w * r); cv.height = Math.round(h * r); fn(cv.getContext('2d', { willReadFrequently: true }), cv.width, cv.height); if (cv.settle) cv.settle(); };
+/* once drawn, show the picture as a plain image. A newer drawing always wins */
+const settle = cv => { let turn = 0, url = '', img = null; cv.settle = () => { const me = ++turn; cv.toBlob(b => { if (!b || me !== turn) return; const next = new Image(), u = URL.createObjectURL(b); next.alt = ''; next.draggable = false; next.onload = () => { if (me !== turn) return URL.revokeObjectURL(u); (img || cv).replaceWith(next); if (url) URL.revokeObjectURL(url); img = next; url = u; }; next.src = u; }); }; };
 M.paint = paint;
 
 /* one match: 56 by 400, head at the top */
@@ -20,15 +23,15 @@ M.drawMatch = (ctx, W, H, wayId, { ink = 'red', burnt = 0, blank = 0 } = {}) => 
 M.HEADS = ['rani', 'orange', 'teal'];
 
 M.Box = class {
-  constructor(host) {
-    const c = () => $('canvas'); this.host = host; this.d = {}; this.k = 1;
+  constructor(host, { still = false } = {}) {
+    const c = () => { const v = $('canvas'); if (still) settle(v); return v; }; this.host = host; this.d = {}; this.k = 1;
     this.front = c(); this.right = c(); this.left = c(); this.floor = c(); this.band = [c(), c()];
-    this.m = [0, 1, 2].map(i => { return $('div', 'bx-m m' + i, [c()]); });
-    this.rocket = $('div', 'bx-m m3', [c()]);
+    this.mc = [c(), c(), c()]; this.m = this.mc.map((v, i) => $('div', 'bx-m m' + i, [v]));
+    this.rc = c(); this.rocket = $('div', 'bx-m m3', [this.rc]);
     this.backSlot = $('div', 'f back'); this.backCv = c(); this.backSlot.append(this.backCv);
     this.tray = $('div', 'bx-tray', [$('div', 't-floor', [this.floor]), $('i', 't-w t-l'), $('i', 't-w t-r'), $('i', 't-w t-t'), $('i', 't-w t-b'), ...this.m, this.rocket]);
     this.seal = $('div', 'bx-seal', [$('div', 'half h0', [this.band[0]]), $('div', 'half h1', [this.band[1]])]);
-    this.sleeve = $('div', 'bx-sleeve', [$('i', 'f in'), this.backSlot, $('div', 'f right', [this.right]), $('div', 'f left', [this.left]), $('div', 'f front', [this.front]), this.seal]);
+    this.sleeve = $('div', 'bx-sleeve', [$('i', 'f in'), this.backSlot, this.side = $('div', 'f right', [this.right]), $('div', 'f left', [this.left]), $('div', 'f front', [this.front]), this.seal]);
     this.tilt = $('div', 'bx-tilt', [this.tray, this.sleeve]); this.posed = $('div', 'bx-pose', [this.tilt]);
     this.cast = $('i', 'bx-cast'); this.el = $('div', 'bx', [this.cast, this.posed]); this.el.setAttribute('role', 'img'); host.append(this.el);
     this.t = [0, 0]; this.g = [0, 0]; this.raf = 0;
@@ -44,10 +47,10 @@ M.Box = class {
     }
     this.heads(d.heads || this.hd || [1, 1, 1], d.way !== was.way || force);
     this.el.setAttribute('aria-label', `A matchbox label. ${d.name || ''}. ${d.known || ''}. Made by ${d.from || ''}.`);
-    if (force || was.year !== d.year || was.way !== d.way) paint(this.rocket.firstChild, 92, 372, 1, (x, w, h) => { const p = new Pen(x, way); x.setTransform(w / 92, 0, 0, h / 372, 0, 0); x.translate(46, 262); x.scale(1.42, 1.42); x.globalAlpha = .22; x.save(); x.translate(6, 6); p.fill(M.sym([0, -176], [18, -160, 26, -136, 26, -118], [26, -6], [0, -6]), 'key'); x.restore(); x.globalAlpha = 1; M.drawRocket(p, d.year); });
+    if (force || was.year !== d.year || was.way !== d.way) paint(this.rc, 92, 372, 1, (x, w, h) => { const p = new Pen(x, way); x.setTransform(w / 92, 0, 0, h / 372, 0, 0); x.translate(46, 262); x.scale(1.42, 1.42); x.globalAlpha = .22; x.save(); x.translate(6, 6); p.fill(M.sym([0, -176], [18, -160, 26, -136, 26, -118], [26, -6], [0, -6]), 'key'); x.restore(); x.globalAlpha = 1; M.drawRocket(p, d.year); });
   }
   /* 1 dipped, 0 bare, -1 burnt */
-  heads(h, force) { const same = this.hd && !force; h.forEach((v, i) => { if (same && this.hd[i] === v) return; paint(this.m[i].firstChild, 52, 372, 1, (x, w, hh) => M.drawMatch(x, w, hh, this.d.way, { ink: M.HEADS[i], burnt: v < 0, blank: v === 0 })); }); this.hd = [...h]; }
+  heads(h, force) { const same = this.hd && !force; h.forEach((v, i) => { if (same && this.hd[i] === v) return; paint(this.mc[i], 52, 372, 1, (x, w, hh) => M.drawMatch(x, w, hh, this.d.way, { ink: M.HEADS[i], burnt: v < 0, blank: v === 0 })); }); this.hd = [...h]; }
   words(text) { const way = this.d.way; this.band.forEach(b => paint(b, 316, 58, 1.2, (x, w, h) => M.drawBand(x, w, h, way, text))); }
   size(s, k) { this.el.style.setProperty('--s', s); const q = Math.max(.6, Math.min(1.5, k || s)); if (Math.abs(q - this.k) > .12) { this.k = q; if (this.d.way) this.set(this.d, true); } }
   pose(name) { this.el.dataset.pose = name; this.name = name; }
